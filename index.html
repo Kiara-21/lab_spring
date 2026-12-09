@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Віртуальна лабораторна робота №5: пружні властивості тіл</title>
+<meta name="claude:search" content="Віртуальний тренажер для шкільної лабораторної роботи з фізики 7 класу про пружність шнура та закон Гука. Учень вішає тягарці на пружний шнур, зчитує довжину за лінійкою, заповнює таблиці й перевіряє розрахунок жорсткості. Схожий на симуляцію пружини.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#5b6578;--ac:#2563eb;--ok:#15803d;--bad:#b91c1c;--bd:#d5dae5;--st:#3b4252;--ru:#f5d76e;--ruTx:#4a3b00;--wt:#64748b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12151c;--card:#1b2030;--tx:#e8ecf5;--mu:#9aa5bb;--ac:#6ea0ff;--ok:#4ade80;--bad:#f87171;--bd:#343c52;--st:#8a93a8;--ru:#c9a93a;--ruTx:#1c1600;--wt:#94a3b8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12151c;--card:#1b2030;--tx:#e8ecf5;--mu:#9aa5bb;--ac:#6ea0ff;--ok:#4ade80;--bad:#f87171;--bd:#343c52;--st:#8a93a8;--ru:#c9a93a;--ruTx:#1c1600;--wt:#94a3b8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1.05rem;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:14px}
+.mu{color:var(--mu);font-size:.92rem}
+.sim{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.sim svg{flex:0 0 auto;max-width:100%;height:auto;background:var(--bg);border-radius:8px}
+.ctl{flex:1 1 240px;display:flex;flex-direction:column;gap:10px}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.on{outline:2px solid var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.big{font-size:1.1rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{border:1px solid var(--bd);padding:6px;text-align:center}
+input{width:80px;font:inherit;padding:5px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);text-align:center}
+input.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+input.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--bg))}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);min-height:80px}
+ol{padding-left:20px}
+#msg{min-height:1.4em}
+</style>
+</head>
+<body>
+<main>
+<h1>Лабораторна робота №5 «Дослідження пружних властивостей тіл»</h1>
+<div class="mu"><b>Мета:</b> за даними дослідів установити залежність видовження пружного шнура від прикладеної до нього сили. Вважай, що тягарець масою 100 г створює силу приблизно 1 Н.</div>
+
+<div class="card">
+<h2>Віртуальна установка</h2>
+<div class="sim">
+<svg id="sv" width="300" height="470" viewBox="0 0 300 470" role="img" aria-label="Штатив із пружним шнуром і лінійкою"></svg>
+<div class="ctl">
+<div class="row">
+<button id="bs" class="on">Одинарний шнур</button>
+<button id="bd">Шнур, зігнутий удвічі</button>
+</div>
+<div class="row">
+<button class="p" id="add">+ тягарець 100 г</button>
+<button id="rem">− тягарець</button>
+<button id="clr">Зняти всі</button>
+</div>
+<div class="big">Підвішено: <b id="mm">0</b> г (<b id="nn">0</b> шт.)</div>
+<div class="mu">Лінійка має нуль у точці кріплення шнура до штатива. Довжину шнура <i>L</i> читай по лінійці від кріплення до нижнього вузлика (стрілка). Точність: 1 мм = 0,001 м. Після зняття тягарців шнур повертається у вихідне положення (деформація пружна).</div>
+<div class="mu">Підказка: <i>x</i> = <i>L</i> − <i>L</i><sub>0</sub>, <i>k</i> = <i>F</i>/<i>x</i>. Усі довжини записуй у метрах (наприклад, 0,215).</div>
+</div>
+</div>
+</div>
+
+<div class="card"><h2>Таблиця 1 — одинарний шнур</h2><div class="tw"><table id="t0"></table></div></div>
+<div class="card"><h2>Таблиця 2 — шнур, зігнутий удвічі (товщина вдвічі більша)</h2><div class="tw"><table id="t1"></table></div></div>
+
+<div class="card">
+<div class="row"><button class="p" id="chk">Перевірити таблиці</button><button id="rst">Очистити таблиці</button></div>
+<div id="msg" class="mu"></div>
+<p class="mu">Зелений колір: значення збігається з показами установки або правильно обчислене з твоїх даних. Червоний: перевір вимірювання чи розрахунок.</p>
+</div>
+
+<div class="card">
+<h2>Зроби висновок</h2>
+<ol>
+<li>Чи впливає навантаження на те, якою буде деформація (пружна чи пластична)?</li>
+<li>Чи залежить у разі пружної деформації обчислений коефіцієнт <i>k</i> шнура від його видовження?</li>
+<li>Як змінився коефіцієнт <i>k</i> зі збільшенням товщини шнура вдвічі?</li>
+</ol>
+<textarea placeholder="Запиши свої висновки тут"></textarea>
+</div>
+</main>
+<script>
+const L0=0.200,K=[40,80],G=1200,Y0=40;
+let mode=0,n=0;
+// невеликі випадкові відхилення, щоб вимірювання були «реальними»
+const eps=[[0,1,2,3,4].map(()=>(Math.random()-.5)*.03),[0,1,2,3,4].map(()=>(Math.random()-.5)*.03)];
+const trueL=(m,i)=>L0+(i/K[m])*(1+eps[m][i]);
+const sv=document.getElementById('sv');
+let cur=L0,vel=0;
+function ruler(){let s='<rect x="30" y="'+Y0+'" width="46" height="'+(0.38*G)+'" fill="var(--ru)" stroke="var(--ruTx)"/>';
+for(let mmv=0;mmv<=380;mmv++){const y=Y0+mmv*G/1000,len=mmv%10==0?16:mmv%5==0?11:6;s+='<line x1="76" x2="'+(76-len)+'" y1="'+y+'" y2="'+y+'" stroke="var(--ruTx)" stroke-width=".7"/>';
+if(mmv%20==0&&mmv>0)s+='<text x="38" y="'+(y+4)+'" font-size="10" fill="var(--ruTx)">'+mmv/10+'</text>';}
+return s+'<text x="34" y="'+(Y0-6)+'" font-size="10" fill="var(--mu)">см</text>';}
+const RU=ruler();
+function spring(x,y1,y2,amp,coils){let d='M'+x+' '+y1,h=(y2-y1-16)/coils;let y=y1+8;d+=' L'+x+' '+y;
+for(let i=0;i<coils;i++){d+=' L'+(x+(i%2?-amp:amp))+' '+(y+h/2);y+=h;}
+return d+' L'+x+' '+(y2);}
+function draw(){const yl=Y0+cur*G;let s=RU;
+s+='<rect x="110" y="28" width="150" height="12" rx="2" fill="var(--st)"/><rect x="255" y="28" width="10" height="430" fill="var(--st)"/><rect x="190" y="452" width="100" height="10" fill="var(--st)"/>';
+const cx=170;
+if(mode==0)s+='<path d="'+spring(cx,Y0,yl,8,16)+'" fill="none" stroke="var(--ac)" stroke-width="2"/>';
+else s+='<path d="'+spring(cx-5,Y0,yl,5,16)+'" fill="none" stroke="var(--ac)" stroke-width="2"/><path d="'+spring(cx+5,Y0,yl,5,16)+'" fill="none" stroke="var(--ac)" stroke-width="2"/>';
+s+='<circle cx="'+cx+'" cy="'+yl+'" r="4" fill="var(--bad)"/>';
+s+='<line x1="76" x2="'+(cx-6)+'" y1="'+yl+'" y2="'+yl+'" stroke="var(--bad)" stroke-dasharray="3 3"/>';
+s+='<polygon points="78,'+yl+' 88,'+(yl-4)+' 88,'+(yl+4)+'" fill="var(--bad)"/>';
+for(let i=0;i<n;i++)s+='<rect x="'+(cx-24)+'" y="'+(yl+6+i*24)+'" width="48" height="22" rx="3" fill="var(--wt)" stroke="var(--tx)"/><text x="'+cx+'" y="'+(yl+22+i*24)+'" text-anchor="middle" font-size="11" fill="#fff">100 г</text>';
+sv.innerHTML=s;}
+let raf=0;
+function anim(){cancelAnimationFrame(raf);const f=()=>{const t=trueL(mode,n);const a=(t-cur)*60-vel*4;vel+=a*0.016;cur+=vel*0.016;draw();if(Math.abs(t-cur)>0.0002||Math.abs(vel)>0.003)raf=requestAnimationFrame(f);else{cur=t;vel=0;draw();}};f();}
+function upd(){document.getElementById('mm').textContent=n*100;document.getElementById('nn').textContent=n;anim();}
+add.onclick=()=>{if(n<4){n++;upd();}};rem.onclick=()=>{if(n>0){n--;upd();}};clr.onclick=()=>{n=0;upd();};
+function setMode(m){mode=m;bs.classList.toggle('on',!m);bd.classList.toggle('on',!!m);n=0;upd();}
+bs.onclick=()=>setMode(0);bd.onclick=()=>setMode(1);
+function build(t){let h='<tr><th>№ досліду</th><th><i>m</i>, кг</th><th><i>F</i>, Н</th><th><i>L</i><sub>0</sub>, м</th><th><i>L</i>, м</th><th><i>x</i>, м</th><th><i>k</i> = <i>F/x</i>, Н/м</th></tr>';
+for(let i=1;i<=4;i++){h+='<tr><td>'+i+'</td><td>0,'+i+'</td><td>'+i+'</td>'+['L0','L','x','k'].map(c=>'<td><input inputmode="decimal" data-t="'+t+'" data-i="'+i+'" data-c="'+c+'"></td>').join('')+'</tr>';}
+document.getElementById('t'+t).innerHTML=h;}
+build(0);build(1);
+const val=e=>{const v=parseFloat(e.value.replace(',','.'));return isNaN(v)?null:v;};
+const inp=(t,i,c)=>document.querySelector('[data-t="'+t+'"][data-i="'+i+'"][data-c="'+c+'"]');
+function mark(e,ok){e.classList.remove('ok','bad');if(e.value.trim()!=='')e.classList.add(ok?'ok':'bad');}
+chk.onclick=()=>{let good=0,tot=0;
+for(let t=0;t<2;t++)for(let i=1;i<=4;i++){
+const e0=inp(t,i,'L0'),eL=inp(t,i,'L'),ex=inp(t,i,'x'),ek=inp(t,i,'k');
+const l0=val(e0),l=val(eL),x=val(ex),k=val(ek);
+const r=[[e0,l0!==null&&Math.abs(l0-trueL(t,0))<0.003],[eL,l!==null&&Math.abs(l-trueL(t,i))<0.003],
+[ex,x!==null&&l!==null&&l0!==null&&Math.abs(x-(l-l0))<0.0015],
+[ek,k!==null&&x!==null&&x>0&&Math.abs(k-i/x)/(i/x)<0.05]];
+r.forEach(([e,o])=>{mark(e,o);if(e.value.trim()!==''){tot++;if(o)good++;}});}
+msg.textContent=tot==0?'Спочатку заповни таблиці.':'Правильних клітинок: '+good+' з '+tot+'.';};
+rst.onclick=()=>{document.querySelectorAll('input').forEach(e=>{e.value='';e.className='';});msg.textContent='';};
+draw();
+</script>
+</body>
+</html>
